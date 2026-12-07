@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOSUE AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0F0F1A;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{padding:20px;text-align:center}h1{margin:0;font-size:28px}h1 span{color:#A855F7}
+p{color:#aaa;margin:5px}
+#chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:12px 15px;border-radius:15px;max-width:85%}
+.user{background:#A855F7;align-self:flex-end}
+.ai{background:#1E1E2E;align-self:flex-start;border:1px solid #333}
+.box{display:flex;gap:10px;padding:15px}
+input{flex:1;padding:14px;border-radius:25px;border:1px solid #333;background:#1E1E2E;color:#fff;outline:none}
+button{padding:14px 18px;border:none;border-radius:50%;background:#A855F7;color:#fff;font-size:18px;cursor:pointer}
+#mic{font-size:22px}
+</style>
+</head>
+<body>
+<header><h1>JOSUE <span>AI</span></h1><p>Tu asistente personal</p></header>
+<div id="chat"><div class="msg ai">Hola Josue, soy tu JOSUE AI. ¿En qué te ayudo hoy?</div></div>
+<div class="box">
+<input id="txt" placeholder="Escribe algo...">
+<button id="mic">🎤</button>
+<button onclick="send()">➤</button>
+</div>
+<script>
+const chat=document.getElementById('chat');
+const txt=document.getElementById('txt');
+function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function reply(q){
+  q=q.toLowerCase();
+  if(q.includes('hola')) return 'Hola Josue, ¿cómo estás? Qué bueno verte.';
+  if(q.includes('quien eres')) return 'Soy JOSUE AI, tu asistente personal creado para ti.';
+  if(q.includes('hora')) return 'Son las '+new Date().toLocaleTimeString('es-MX');
+  if(q.includes('gracias')) return 'De nada, Josue. Para eso estoy.';
+  if(q.includes('como estas')) return 'Muy bien, listo para ayudarte. ¿Y tú?';
+  return 'Entendido: "'+q+'". Ya estoy aprendiendo a ayudarte mejor, Josue.';
+}
+function send(){
+  const v=txt.value.trim(); if(!v) return;
+  add(v,'user'); txt.value='';
+  setTimeout(()=>add(reply(v),'ai'),400);
+}
+txt.addEventListener('keydown',e=>{if(e.key==='Enter') send();});
+document.getElementById('mic').onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){alert('Tu navegador no soporta voz, usa el teclado');return;}
+  const r=new R(); r.lang='es-MX'; r.onresult=e=>{txt.value=e.results[0][0].transcript; send();}; r.start();
+};
+</script>
+</body>
+</html>
